@@ -1,0 +1,19 @@
+# Helm
+*.tgz
+*.lock
+# .helmignore is usually per chart, but good to ignore packed charts here
+charts/
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local testing
+tmp/
+test-results/

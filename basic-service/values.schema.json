@@ -1,0 +1,139 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "basic-service values.yaml schema",
+  "type": "object",
+  "properties": {
+    "nameOverride": {
+      "type": "string",
+      "default": ""
+    },
+    "fullnameOverride": {
+      "type": "string",
+      "default": ""
+    },
+    "replicaCount": {
+      "type": "integer",
+      "default": 1
+    },
+    "image": {
+      "type": "object",
+      "properties": {
+        "repository": { "type": "string", "default": "nginx" },
+        "tag": { "type": "string", "default": "latest" },
+        "pullPolicy": { "type": "string", "default": "IfNotPresent" },
+        "pullSecrets": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" }
+            },
+            "required": ["name"]
+          }
+        }
+      }
+    },
+    "service": {
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "default": "ClusterIP" },
+        "port": { "type": "integer", "default": 80 },
+        "targetPort": {
+          "oneOf": [{ "type": "integer" }, { "type": "string" }, { "type": "null" }],
+          "default": null
+        },
+        "hostPort": {
+          "oneOf": [{ "type": "integer" }, { "type": "null" }],
+          "default": null
+        },
+        "annotations": { "type": "object", "default": {} }
+      }
+    },
+    "ingress": {
+      "type": "object",
+      "properties": {
+        "http": { "type": "boolean", "default": true },
+        "https": { "type": "boolean", "default": true },
+        "annotations": { "type": "object", "default": {} },
+        "hosts": { "type": "array", "default": [], "items": { "type": "string" } },
+        "cloudflare": {
+          "type": "object",
+          "properties": {
+            "hosts": { "type": "array", "default": [], "items": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "resources": {
+      "type": "object",
+      "properties": {
+        "limits": { "type": "object", "default": {} },
+        "requests": { "type": "object", "default": {} }
+      }
+    },
+    "nodeSelector": { "type": "object", "default": {} },
+    "hostNetwork": { "type": "boolean", "default": false },
+    "persistence": {
+      "type": "object",
+      "properties": {
+        "hostPaths": { "type": "object", "default": {} },
+        "claims": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "path": { "type": "string" },
+              "subPath": { "type": "string", "default": "" },
+              "readOnly": { "type": "boolean", "default": false }
+            },
+            "required": ["name", "path"]
+          }
+        }
+      }
+    },
+    "env": { "type": "object", "default": {} },
+    "securityContext": {
+      "type": "object",
+      "properties": {
+        "privileged": { "type": "boolean", "default": false },
+        "capabilities": {
+          "type": "object",
+          "properties": {
+            "add": { "type": "array", "default": [], "items": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "podSecurityContext": {
+      "type": "object",
+      "properties": {
+        "supplementalGroups": { "type": "array", "default": [], "items": { "type": "integer" } }
+      }
+    },
+    "extraPorts": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "containerPort": { "type": "integer" },
+          "hostPort": { "type": "integer" },
+          "protocol": { "type": "string" }
+        },
+        "required": ["name", "containerPort", "protocol"]
+      }
+    },
+    "networkPolicy": {
+      "type": "object",
+      "properties": {
+        "allow": { "type": "array", "default": [], "items": { "type": ["string", "object"] } }
+      }
+    },
+    "args": { "type": "array", "default": [], "items": { "type": "string" } },
+    "configMaps": { "type": "object", "default": {} }
+  }
+}

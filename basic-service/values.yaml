@@ -1,0 +1,76 @@
+# Default values for basic-service.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+
+nameOverride: ""
+fullnameOverride: ""
+
+replicaCount: 1
+
+image:
+  repository: nginx
+  tag: "latest"
+  pullPolicy: IfNotPresent
+  # pullSecrets:
+  #   - name: my-registry-secret
+  pullSecrets: []
+
+service:
+  type: ClusterIP
+  port: 80
+  # targetPort acts as the container port. If not set, service is not created.
+  targetPort: null
+  # Optional hostPort for the main container
+  hostPort: null
+  annotations: {}
+
+ingress:
+  http: true
+  https: true
+  annotations: {}
+  hosts: []
+  cloudflare:
+    hosts: []
+
+resources:
+  limits: {}
+  requests: {}
+
+nodeSelector: {}
+
+hostNetwork: false
+
+persistence:
+  # Map of host paths to mount: local_path: container_path
+  hostPaths: {}
+  # List of PVCs to mount
+  # - name: my-pvc
+  #   path: /data
+  #   subPath: ""
+  #   readOnly: false
+  claims: []
+
+env: {}
+
+securityContext:
+  privileged: false
+  capabilities:
+    add: []
+
+podSecurityContext:
+  supplementalGroups: []
+
+# Additional ports to expose
+# - name: metrics
+#   containerPort: 9090
+#   hostPort: 9090
+#   protocol: TCP
+extraPorts: []
+
+networkPolicy:
+  allow: []
+
+args: []
+
+# Map of config files to mount. Key is the path in container.
+configMaps: {}

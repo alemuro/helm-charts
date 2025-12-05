@@ -1,0 +1,26 @@
+{{- if .Values.networkPolicy.allow }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "basic-service.name" . }}-allow
+  namespace: {{ default .Release.Namespace .Values.namespace }}
+spec:
+  podSelector:
+    matchLabels:
+      k8s-app: {{ include "basic-service.name" . }}
+  policyTypes:
+  - Ingress
+  ingress:
+  {{- range .Values.networkPolicy.allow }}
+  {{- if regexMatch "^[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+(?:/[0-9]+)?$" . }}
+  - from:
+    - ipBlock:
+        cidr: {{ . }}
+  {{- else }}
+  - from:
+    - podSelector:
+        matchLabels:
+          k8s-app: {{ . }}
+  {{- end }}
+  {{- end }}
+{{- end }}

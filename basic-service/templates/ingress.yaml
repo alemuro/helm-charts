@@ -1,0 +1,101 @@
+{{- if and .Values.ingress.hosts .Values.ingress.http }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "basic-service.name" . }}-http
+  namespace: {{ default .Release.Namespace .Values.namespace }}
+  labels:
+    {{- include "basic-service.labels" . | nindent 4 }}
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+    {{- with .Values.ingress.annotations }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  rules:
+  {{- range .Values.ingress.hosts }}
+  - host: {{ . }}
+    http:
+      paths:
+      - path: /
+        pathType: ImplementationSpecific
+        backend:
+          service:
+            name: {{ include "basic-service.name" $ }}
+            port:
+              name: http
+  {{- end }}
+{{- end }}
+---
+{{- if and .Values.ingress.hosts .Values.ingress.https }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "basic-service.name" . }}-https
+  namespace: {{ default .Release.Namespace .Values.namespace }}
+  labels:
+    {{- include "basic-service.labels" . | nindent 4 }}
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+    traefik.ingress.kubernetes.io/router.tls.certresolver: default
+    cert-manager.io/cluster-issuer: letsencrypt
+    {{- with .Values.ingress.annotations }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  tls:
+  - hosts:
+    {{- toYaml .Values.ingress.hosts | nindent 4 }}
+    secretName: tls-{{ include "basic-service.name" . }}-https
+  rules:
+  {{- range .Values.ingress.hosts }}
+  - host: {{ . }}
+    http:
+      paths:
+      - path: /
+        pathType: ImplementationSpecific
+        backend:
+          service:
+            name: {{ include "basic-service.name" $ }}
+            port:
+              name: http
+  {{- end }}
+{{- end }}
+---
+{{- if and .Values.ingress.cloudflare.hosts .Values.ingress.https }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "basic-service.name" . }}-cloudflare
+  namespace: {{ default .Release.Namespace .Values.namespace }}
+  labels:
+    {{- include "basic-service.labels" . | nindent 4 }}
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+    traefik.ingress.kubernetes.io/router.tls.certresolver: default
+    cert-manager.io/cluster-issuer: letsencrypt
+    {{- with .Values.ingress.annotations }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  ingressClassName: cloudflare-tunnel
+  tls:
+  - hosts:
+    {{- toYaml .Values.ingress.cloudflare.hosts | nindent 4 }}
+    secretName: tls-{{ include "basic-service.name" . }}-https
+  rules:
+  {{- range .Values.ingress.cloudflare.hosts }}
+  - host: {{ . }}
+    http:
+      paths:
+      - path: /
+        pathType: ImplementationSpecific
+        backend:
+          service:
+            name: {{ include "basic-service.name" $ }}
+            port:
+              name: http
+  {{- end }}
+{{- end }}

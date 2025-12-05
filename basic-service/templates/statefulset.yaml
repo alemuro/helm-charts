@@ -1,0 +1,113 @@
+{{- if (include "basic-service.useStatefulSet" .) -}}
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ include "basic-service.name" . }}
+  namespace: {{ default .Release.Namespace .Values.namespace }}
+  labels:
+    {{- include "basic-service.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  serviceName: {{ include "basic-service.name" . }}
+  selector:
+    matchLabels:
+      {{- include "basic-service.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "basic-service.selectorLabels" . | nindent 8 }}
+    spec:
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      volumes:
+      {{- range $path, $target := .Values.persistence.hostPaths }}
+      - name: {{ printf "%s-data-%s" (include "basic-service.name" $) ($path | replace "/" "-" | lower) }}
+        hostPath:
+          path: {{ $path }}
+      {{- end }}
+      {{- /* Unique PVCs */}}
+      {{- $pvcNames := list }}
+      {{- range .Values.persistence.claims }}
+        {{- $pvcNames = append $pvcNames .name }}
+      {{- end }}
+      {{- range (uniq $pvcNames) }}
+      - name: {{ printf "%s-data-%s" (include "basic-service.name" $) . }}
+        persistentVolumeClaim:
+          claimName: {{ . }}
+          readOnly: false
+      {{- end }}
+      {{- if .Values.configMaps }}
+      - name: config
+        configMap:
+          name: {{ include "basic-service.name" . }}
+      {{- end }}
+      {{- if .Values.image.pullSecrets }}
+      imagePullSecrets:
+      {{- range .Values.image.pullSecrets }}
+      - name: {{ .name }}
+      {{- end }}
+      {{- end }}
+      {{- if .Values.podSecurityContext.supplementalGroups }}
+      securityContext:
+        supplementalGroups:
+          {{- toYaml .Values.podSecurityContext.supplementalGroups | nindent 10 }}
+      {{- end }}
+      containers:
+      - name: {{ include "basic-service.name" . }}
+        image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+        imagePullPolicy: {{ .Values.image.pullPolicy }}
+        env:
+        {{- range $key, $val := .Values.env }}
+        - name: {{ $key }}
+          value: {{ $val | quote }}
+        {{- end }}
+        ports:
+        {{- if .Values.service.targetPort }}
+        - containerPort: {{ .Values.service.targetPort }}
+          name: http
+          protocol: TCP
+          {{- if .Values.service.hostPort }}
+          hostPort: {{ .Values.service.hostPort }}
+          {{- end }}
+        {{- end }}
+        {{- range .Values.extraPorts }}
+        - containerPort: {{ .containerPort }}
+          name: {{ .name }}
+          protocol: {{ .protocol }}
+          {{- if .hostPort }}
+          hostPort: {{ .hostPort }}
+          {{- end }}
+        {{- end }}
+        args:
+          {{- toYaml .Values.args | nindent 10 }}
+        volumeMounts:
+        {{- range $path, $target := .Values.persistence.hostPaths }}
+        - name: {{ printf "%s-data-%s" (include "basic-service.name" $) ($path | replace "/" "-" | lower) }}
+          mountPath: {{ $target }}
+        {{- end }}
+        {{- range .Values.persistence.claims }}
+        - name: {{ printf "%s-data-%s" (include "basic-service.name" $) (.name | lower) }}
+          mountPath: {{ .path }}
+          {{- if .subPath }}
+          subPath: {{ .subPath }}
+          {{- end }}
+          readOnly: {{ default false .readOnly }}
+        {{- end }}
+        {{- range $path, $content := .Values.configMaps }}
+        - name: config
+          mountPath: {{ $path }}
+          subPath: {{ $path | trimPrefix "/" | replace "/" "-" }}
+          readOnly: true
+        {{- end }}
+        securityContext:
+          privileged: {{ .Values.securityContext.privileged }}
+          {{- if .Values.securityContext.capabilities.add }}
+          capabilities:
+            add:
+              {{- toYaml .Values.securityContext.capabilities.add | nindent 14 }}
+          {{- end }}
+        resources:
+          {{- toYaml .Values.resources | nindent 10 }}
+{{- end }}

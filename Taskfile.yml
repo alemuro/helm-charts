@@ -1,0 +1,19 @@
+version: '3'
+
+vars:
+  CHART_NAME: basic-service
+  RELEASE_NAME: my-basic-service
+  NAMESPACE: default
+
+tasks:
+  lint:
+    desc: Lints the basic-service chart.
+    cmds:
+      - echo "Linting {{.CHART_NAME}} chart..."
+      - helm lint ./{{.CHART_NAME}}
+
+  template:
+    desc: Render templates with test values
+    cmds:
+      - echo "Rendering templates for {{.CHART_NAME}} with test values..."
+      - helm template {{.RELEASE_NAME}} ./{{.CHART_NAME}} -f ./{{.CHART_NAME}}/test/test-values.yaml --debug
