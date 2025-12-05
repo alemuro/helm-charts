@@ -12,7 +12,6 @@ spec:
     matchLabels:
       {{- include "basic-service.selectorLabels" . | nindent 6 }}
   {{- $useRecreate := .Values.service.hostPort }}
-  {{- /* Check if any additional port has hostPort set */}}
   {{- range .Values.extraPorts }}
     {{- if .hostPort }}{{ $useRecreate = true }}{{ end }}
   {{- end }}
@@ -36,7 +35,6 @@ spec:
         hostPath:
           path: {{ $path }}
       {{- end }}
-      {{- /* Unique PVCs */}}
       {{- $pvcNames := list }}
       {{- range .Values.persistence.claims }}
         {{- $pvcNames = append $pvcNames .name }}

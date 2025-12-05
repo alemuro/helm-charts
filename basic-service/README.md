@@ -21,7 +21,7 @@ A Helm chart to deploy a basic Kubernetes service, replicating the terraform-kub
 | ingress.annotations | object | `{}` |  |
 | ingress.cloudflare.hosts | list | `[]` |  |
 | ingress.hosts | list | `[]` |  |
-| ingress.http | bool | `true` |  |
+| ingress.http | bool | `false` |  |
 | ingress.https | bool | `true` |  |
 | nameOverride | string | `""` |  |
 | networkPolicy.allow | list | `[]` |  |

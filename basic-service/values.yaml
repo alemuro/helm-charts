@@ -25,7 +25,7 @@ service:
   annotations: {}
 
 ingress:
-  http: true
+  http: false
   https: true
   annotations: {}
   hosts: []
